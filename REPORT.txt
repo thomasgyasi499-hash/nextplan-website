@@ -1,0 +1,99 @@
+NextPlan Technologies website - audit and upgrade report (v21, 7 December 2026)
+==============================================================================
+
+1. PROBLEMS FOUND
+-----------------
+Accessibility / readability
+ - White text on orange buttons ("Get a quote", "Request a quote"): contrast 2.5:1 (minimum is 4.5:1).
+ - Orange prices on the quote page and quote form: contrast 2.3-2.5:1.
+ - Assistant button and user chat bubbles unreadable in dark mode (2.6:1).
+ - Logo link's spoken name did not match its visible text; the "Ask a question" button had no name on small phones.
+ - "What happens next?" box was marked as a separate page region inside the main content.
+ - Section titles could hide under the sticky header when jumping from the menu.
+ Total: 15 accessibility violations (10 light mode, 5 dark mode).
+Content
+ - Online Shops (e-commerce) was offered in the quote form and footer but had no card on the home page.
+ - Assistant said "We build four things" and listed only one call number.
+SEO and social sharing
+ - Share-preview image used a relative link (/og-image.jpg), which WhatsApp, Facebook and X can fail to load.
+ - No canonical links, no og:url, no X (Twitter) title/description/image, quote page reused the home page's preview text.
+ - No sitemap.xml.
+Security
+ - No Content-Security-Policy; several inline scripts and inline styles, so the browser could not block injected code.
+ - Assistant built links with innerHTML.
+Performance
+ - Fonts loaded from Google (two extra servers, render-blocking stylesheet).
+ - Portfolio and hero images only in JPEG, full size on phones (Lighthouse: up to 577 KB avoidable on desktop).
+ - Page weight: 419 KB on phone, 1,006 KB on desktop.
+Code quality
+ - About 20 unused CSS rules from older versions; menu could not be closed with Escape or by tapping outside.
+
+2. IMPROVEMENTS IMPLEMENTED
+---------------------------
+Design / UX
+ - Online Shops (E-commerce) service card added; 5 cards laid out 3 + 2 on large screens, each showing its
+   existing price from the quote form; note that prices are in GH₵ and are confirmed for clients outside Ghana.
+ - Section labels, larger hero heading, softer card shadows, project type labels and "Visit" buttons in the portfolio.
+ - Header becomes glassy with a shadow on scroll; menu underlines the section on screen.
+ - Content fades in as you scroll (only content below the first screen; disabled for reduced-motion users).
+ - New FAQ: "Do you work with clients outside Ghana?" (based on the existing "Serving clients worldwide" wording).
+Accessibility
+ - All contrast problems fixed (dark text on orange buttons, darker orange for prices, fixed blue in dark mode).
+ - Skip link goes to the main content; visible focus outlines; Escape closes menu, chat and quote form.
+ - Labelled chat button and dialog; "opens in a new tab" hints on portfolio links; scroll margin for sticky header.
+SEO
+ - Canonical links, full Open Graph and X tags with absolute image URLs, separate quote-page preview text.
+ - Structured data: business (ProfessionalService) with services and starting prices in GHS, both phone numbers,
+   Ghana, worldwide service area; WebSite; FAQ.
+ - sitemap.xml and robots.txt Sitemap line.
+Security (firebase.json)
+ - Content-Security-Policy: only the site's own scripts, styles, fonts and images; inline intro script allowed by hash;
+   no framing, no plugins, forms only to the site itself.
+ - X-Frame-Options DENY, Cross-Origin-Opener-Policy same-origin, stricter Permissions-Policy, HSTS kept.
+ - All inline scripts moved to js/main.js; inline styles removed; assistant builds links as text.
+Performance
+ - Self-hosted variable fonts (Inter 48 KB, Plus Jakarta Sans 27 KB) with preload; the GH₵ sign subset is 2 KB.
+ - WebP for the hero and all portfolio screenshots (35-70% smaller) with 720 px copies for phones; JPEG kept as fallback.
+ - Small header/footer logo (7 KB instead of 13 KB), 48 px favicon.
+ - Caching: fonts 1 year, images 7 days, pages/CSS/JS always revalidated so updates show immediately.
+
+3. TESTS PERFORMED (on Firebase's own hosting emulator, with the real headers)
+-------------------------------------------------------------------------------
+ - Functional (120 checks, all passed): each of the 5 services opens its form from the home page; empty submit shows
+   7 errors; WhatsApp link goes to +233 20 223 1072 with the correct message; Back closes the form; refresh keeps it.
+   Phone numbers: 024..., +233..., 00233..., +44, +1, +234 accepted; 12345, abc, +0 rejected.
+   /quote prices unchanged; menu open/close/Escape; menu links; FAQ; assistant answers and WhatsApp hand-off;
+   all external links open safely in a new tab; all tel: and WhatsApp numbers correct; all page anchors exist;
+   every page, image, font, script and the 404 page return the right status.
+ - Accessibility (axe-core, WCAG 2.1 AA): 0 violations in light and dark mode (was 15).
+ - Security policy: no violations from the site; intro animation plays on first visit.
+ - Responsive: 20 widths (320-2560 px) x 6 views (home, quote, 404, menu, quote form, assistant): no sideways
+   scrolling, nothing off-screen, no tiny text, no small tap targets.
+ - Lighthouse (local): phone 99 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100
+   (performance / accessibility / best practices / SEO). Page weight: phone 187 KB (was 419), desktop 408 KB (was 1,006).
+
+4. REMAINING ISSUES / NOT VERIFIED
+----------------------------------
+ - The live 4-U Mall and Gracious Pearl websites could not be opened from the test environment (outside sites
+   blocked), so only their link format was checked. Please click both after deploying.
+ - Tested in Chrome only; check once on a real iPhone (Safari) and Android phone after deploying.
+ - The intro animation shows for up to 1.6 s on the first visit; it was kept as requested earlier, but it delays
+   the first view slightly.
+ - Prices are in GH₵ only, as agreed; clients abroad are told the price is confirmed with them.
+ - If you connect your own domain, update the address in index.html, quote.html, sitemap.xml and robots.txt.
+
+5. FILES
+--------
+ Modified: firebase.json, README.txt, public/index.html, public/quote.html, public/404.html, public/robots.txt,
+           public/css/site.css, public/js/quote.js (one inline style replaced by a class)
+ Added:    public/js/main.js, public/css/404.css, public/sitemap.xml, public/fonts/ (4 files),
+           public/img/*.webp, public/work/*.webp, public/logo-sm.png, public/logo-sm.webp, public/favicon-48.png,
+           REPORT.txt
+ Unchanged: company name, logo, slogan, phone numbers, prices, budgets, quote questions, portfolio projects,
+           hero photo, intro animation, Firebase hosting structure.
+
+6. DEPLOY
+---------
+ cd ~/nextplan && unzip -o ~/NextPlan-Site-V21.zip -d ~/nextplan && firebase deploy --only hosting
+ Then open the site and press Ctrl + Shift + R once.
+ Note: js/hero.js may still be in your folder from an old version. Nothing uses it; you can delete it.
