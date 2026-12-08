@@ -15,7 +15,7 @@ The website of **NextPlan Technologies**, a software company in Ghana that build
 - **Quote form that sends to WhatsApp.** A visitor picks a service and answers a few short questions (business, timeline, budget, domain, name, number). WhatsApp then opens with the request already written. The form checks every field and accepts phone numbers from any country.
 - **Five services with starting prices** in Ghana cedis (GH₵), plus a separate `/quote` page.
 - **Portfolio** of real client projects: the 4-U Mall online shop, the Gracious Pearl Driving Academy website and management system, and the New Trend Global inventory and field sales systems.
-- **"Ask a question" assistant.** It answers common questions on prices, ordering, timelines, contact details and payments, and hands anything else over to WhatsApp.
+- **Thomas, the chat assistant.** A virtual assistant that runs entirely in the browser, with no AI service or server. It understands spelling mistakes and everyday phrasing ("hw much 4 websit", "chale how much for website"), remembers which service the visitor is asking about, shows a typing indicator, and hands serious enquiries to WhatsApp with a summary of the request. It always says it is a virtual assistant.
 - **Responsive.** Tested at 20 screen widths from 320 px to 2560 px, in light and dark mode.
 
 ![Services section with prices](docs/services-desktop.jpg)
@@ -50,7 +50,8 @@ public/
   quote.html        request-a-quote page
   404.html          page not found
   css/site.css      all styles (light and dark mode)
-  js/main.js        menu, header, scroll effects, assistant
+  js/main.js        menu, header, scroll effects
+  js/bot.js         Thomas, the chat assistant
   js/quote.js       quote form and WhatsApp message
   fonts/            self-hosted Inter and Plus Jakarta Sans
   img/, work/       photos and portfolio screenshots
