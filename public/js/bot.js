@@ -35,8 +35,12 @@
 
   // ---------- general answers ----------
   var A = {
-    hello: "Hi there 👋 How can I help you today? You can ask about our services, prices, or how to start a project.",
-    thanks: "You're welcome! If you need anything else, I'm right here. To start a project, our team is on WhatsApp.",
+    hello: "Hello, and welcome to NextPlan Technologies! 👋 I'm Thomas, the virtual assistant. How may I help you today? You can ask about our services, prices, or how to start a project.",
+    howareyou: "I'm doing well, thank you for asking! 😊 How may I help you today? I can tell you about our services, prices, timelines and how to start a project.",
+    fine: "Glad to hear that! How may I help you today? I can tell you about our services, prices, timelines and how to start a project.",
+    meet: "Nice to meet you too! How may I help you today?",
+    okay: "Alright! Is there anything else I can help you with? When you're ready, our team is available on WhatsApp to discuss your project.",
+    thanks: "You're welcome! If you need anything else, I'm happy to help. When you're ready to start a project, our team is available on WhatsApp.",
     bye: "Thank you for visiting NextPlan Technologies. Have a great day! 👋",
     services: "We build five things:\n• Business websites (from GH₵2,500)\n• Online shops (from GH₵4,500)\n• Management systems (GH₵3,000 – 6,000)\n• Inventory & sales systems (GH₵3,000 – 6,000)\n• Custom software (from GH₵3,000)\n\nWhich one are you interested in?",
     price: "Our starting prices:\n• Business website: from GH₵2,500\n• Online shop: from GH₵4,500\n• Management system: GH₵3,000 – 6,000\n• Inventory & sales system: GH₵3,000 – 6,000\n• Custom software: from GH₵3,000\n\nThe final price depends on what you need. We confirm the price with you before any work starts.",
@@ -71,8 +75,12 @@
   // intents: [name, keywords (single words or phrases), weight]
   var INT = [
     ["hello", ["hi", "hello", "hey", "good morning", "good afternoon", "good evening", "greetings", "morning", "afternoon", "evening", "howdy"], 1],
-    ["thanks", ["thanks", "ok", "okay", "great", "nice", "cool", "noted", "alright", "fine", "perfect", "good"], 1],
+    ["thanks", ["thanks", "appreciate", "grateful"], 2],
+    ["okay", ["ok", "okay", "great", "nice", "cool", "noted", "alright", "fine", "perfect", "good", "understood", "sure"], 1],
     ["bye", ["bye", "goodbye", "see you", "later", "good night"], 1],
+    ["howareyou", ["how are you", "how are you doing", "how is it going", "hows it going", "how is your day", "hows your day", "how far", "whats up", "how do you do", "how have you been"], 3],
+    ["fine", ["im fine", "i am fine", "im good", "i am good", "im okay", "i am okay", "doing well", "im well", "i am well", "fine and you", "good and you"], 3],
+    ["meet", ["nice to meet you", "pleased to meet you", "glad to meet you"], 3],
     ["price", ["price", "cost", "how much", "charge", "amount", "cedi", "fee", "fees", "cheap", "expensive", "afford", "budget", "quote", "estimate", "rate", "pay you"], 3],
     ["time", ["how long", "time", "days", "weeks", "duration", "ready", "deadline", "fast", "quick", "urgent", "when will", "finish"], 2],
     ["order", ["order", "start", "begin", "hire", "get started", "proceed", "interested", "need", "want", "request", "book you", "work with you", "project", "build me", "make me", "create"], 1],
@@ -123,7 +131,7 @@
     for (k in SVK) { var s = score(t, w, SVK[k]); if (s > ss) { ss = s; svc = k; } }
     INT.forEach(function (it) {
       // greetings and "ok/thanks" only count in short messages ("hi", "ok thanks")
-      if ((it[0] === "hello" || it[0] === "thanks" || it[0] === "bye") && w.length > 5) return;
+      if (["hello", "thanks", "okay", "bye", "howareyou", "fine", "meet"].indexOf(it[0]) > -1 && w.length > 7) return;
       var s = score(t, w, it[1]) * it[2]; if (s > bs) { bs = s; best = it[0]; }
     });
     return { intent: best, svc: svc, words: w.length };
@@ -182,14 +190,14 @@
     else if (it === "order") { out.push(S ? "Great! Let's start your " + S.name.toLowerCase() + ". Tap below and tell our team about your business. They'll reply with a clear price and timeline before any work starts." : A.order); wa = true; }
     else if (it && A[it]) {
       out.push(A[it]);
-      if (["contact", "human", "abroad", "discount", "payment", "support", "domain", "thanks"].indexOf(it) > -1) wa = true;
-      if (it === "hello" || it === "services") next = START;
+      if (["contact", "human", "abroad", "discount", "payment", "support", "domain", "thanks", "okay"].indexOf(it) > -1) wa = true;
+      if (["hello", "services", "howareyou", "fine", "meet"].indexOf(it) > -1) next = START;
       if (it === "work") next = ["I need an online shop", "I need a website", "How much?"];
       if (it === "momo") next = ["I need an online shop", "How much?"];
     }
     else if (/what.?s included|included|features|what do i get|details/.test(norm(q)) && S) { out.push(S.text); next = ["How much?", "Start my project"]; }
     else {
-      out.push("I'm not sure I understood that, sorry. I can answer questions about our services, prices, timelines and how to order. For anything else, our team will reply to you personally on WhatsApp.");
+      out.push("Thank you for your message. I may not have the right answer to that, but I can help with our services, pricing, timelines and how to get started. For anything else, our team will be glad to assist you personally on WhatsApp.");
       wa = true; next = START;
     }
     return { text: out, wa: wa, next: next };
